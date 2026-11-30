@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Calendar,
   ChevronDown,
   Code2,
   Github,
@@ -200,7 +201,6 @@ export default function App() {
                     {PORTFOLIO_DATA.education.duration}
                   </span>
                   <span className="dp-pill">{PORTFOLIO_DATA.education.status}</span>
-                  <span className="dp-pill font-mono-tech">DOB: {PORTFOLIO_DATA.dateOfBirth}</span>
                 </div>
               </article>
             </div>
@@ -223,9 +223,8 @@ export default function App() {
                     Creative & Gamer Profile
                   </h3>
                 </div>
-                <p style={{ margin: '0 0 0.8rem', color: '#cbd5e1', fontSize: '0.88rem', lineHeight: 1.55 }}>
-                  Blending B.E. CSIT problem-solving with 3D modeling, traditional canvas painting,
-                  hands-on arts & crafts, and immersive gaming worlds.
+                <p style={{ margin: '0 0 0.8rem', color: '#cbd5e1', fontSize: '0.84rem', lineHeight: 1.55 }}>
+                  {PORTFOLIO_DATA.bio}
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                   {PORTFOLIO_DATA.roles.map((role) => (
@@ -458,6 +457,35 @@ export default function App() {
               {PORTFOLIO_DATA.socials.slice(3).map((social) => (
                 <SocialCard key={social.id} social={social} alignRight />
               ))}
+              <div
+                className="dp-card dp-card-right"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                }}
+              >
+                <div
+                  style={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 10,
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: 'rgba(220, 38, 38, 0.18)',
+                    color: '#f87171',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Calendar size={18} />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Date of Birth</div>
+                  <div className="font-mono-tech" style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                    {PORTFOLIO_DATA.dateOfBirth}
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </main>
