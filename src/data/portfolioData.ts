@@ -29,7 +29,7 @@ export const PORTFOLIO_DATA = {
   name: 'VASAGIRI ABHINAV',
   firstName: 'ABHINAV',
   lastName: 'VASAGIRI',
-  dateOfBirth: '17 Jun 2008',
+  dateOfBirth: '02 Sep 2007',
   tagline: 'B.E. CSIT Student • 3D Artist • Painter • Gamer',
   heroSubline:
     'Building code at MVSREC by day, sculpting 3D worlds, painting canvases, and breaking the fourth wall in between.',
