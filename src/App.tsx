@@ -200,6 +200,7 @@ export default function App() {
                     {PORTFOLIO_DATA.education.duration}
                   </span>
                   <span className="dp-pill">{PORTFOLIO_DATA.education.status}</span>
+                  <span className="dp-pill font-mono-tech">DOB: {PORTFOLIO_DATA.dateOfBirth}</span>
                 </div>
               </article>
             </div>
