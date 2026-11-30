@@ -1,0 +1,495 @@
+:root {
+  --dp-bg: #07070a;
+  --dp-surface: rgba(16, 16, 22, 0.86);
+  --dp-red: #dc2626;
+  --dp-red-bright: #ef4444;
+  --dp-red-dark: #7f1d1d;
+  --dp-white: #f8fafc;
+  --dp-muted: #94a3b8;
+  --dp-border: rgba(239, 68, 68, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--dp-bg);
+  color: var(--dp-white);
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(220, 38, 38, 0.18), transparent 46%),
+    radial-gradient(circle at 20% 20%, rgba(127, 29, 29, 0.12), transparent 36%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: 'Anton', Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Fixed Fullscreen Centered 3D Canvas */
+.dp-fixed-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  cursor: grab;
+  user-select: none;
+}
+
+.dp-fixed-canvas:active {
+  cursor: grabbing;
+}
+
+/* Subtle Center Radial Halo Behind Model */
+.dp-center-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 52%, rgba(220, 38, 38, 0.2) 0%, rgba(220, 38, 38, 0.04) 30%, transparent 56%);
+}
+
+/* Top Navigation */
+.dp-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  background: rgba(7, 7, 10, 0.78);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.dp-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dp-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--dp-white);
+}
+
+.dp-emblem {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ef4444, #991b1b);
+  border: 2px solid #09090b;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dp-emblem::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 42%, #09090b 42%, #09090b 58%, transparent 58%);
+}
+
+.dp-emblem-eyes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 7px;
+}
+
+.dp-emblem-eyes span {
+  width: 5px;
+  height: 4px;
+  background: #ffffff;
+  border-radius: 1px 4px 1px 4px;
+}
+
+.dp-emblem-eyes span:last-child {
+  border-radius: 4px 1px 4px 1px;
+}
+
+.dp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.dp-nav-links a {
+  color: var(--dp-muted);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.dp-nav-links a:hover {
+  color: var(--dp-red-bright);
+}
+
+/* Scroll Overlay Container (lets center drags pass to 3D canvas) */
+.dp-overlay {
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.dp-interactive {
+  pointer-events: auto;
+}
+
+/* Hero Section: Name on Top + Open Center for Head */
+.dp-hero {
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dp-hero-header {
+  text-align: center;
+  max-width: 900px;
+}
+
+.dp-badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.dp-hero-name {
+  margin: 0;
+  font-size: clamp(2.6rem, 6.2vw, 4.75rem);
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow:
+    0 4px 0 #991b1b,
+    0 12px 32px rgba(220, 38, 38, 0.42);
+}
+
+.dp-hero-name span {
+  color: var(--dp-red-bright);
+}
+
+.dp-hero-tagline {
+  margin: 0.65rem auto 0;
+  max-width: 620px;
+  color: #cbd5e1;
+  font-size: clamp(0.92rem, 1.5vw, 1.05rem);
+  line-height: 1.45;
+}
+
+.dp-hero-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* Quip Bubble (fixed top-right or near model) */
+.dp-quip-floating {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  max-width: 420px;
+  width: calc(100% - 2rem);
+  background: #ffffff;
+  color: #09090b;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  border: 2.5px solid #09090b;
+  box-shadow: 4px 4px 0 #dc2626;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: auto;
+  animation: dpPop 0.25s ease-out;
+}
+
+@media (min-width: 1024px) {
+  .dp-quip-floating {
+    bottom: 1.5rem;
+    left: auto;
+    right: 1.5rem;
+    transform: none;
+    max-width: 310px;
+  }
+}
+
+@keyframes dpPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Orbit-Around-Center Chapter Layout */
+.dp-chapters {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.5rem 7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10vh;
+}
+
+.dp-chapter {
+  min-height: 78vh;
+  scroll-margin-top: 5.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+/* On desktop, Left Wing | Open 3D Center Stage | Right Wing */
+@media (min-width: 1024px) {
+  .dp-chapter {
+    grid-template-columns: minmax(290px, 1fr) minmax(300px, 380px) minmax(290px, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.dp-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dp-center-spacer {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dp-center-spacer {
+    display: block;
+    min-height: 360px;
+    pointer-events: none;
+  }
+}
+
+/* Section Label Headers */
+.dp-chapter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--dp-red-bright);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dp-chapter-title {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  color: #ffffff;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Tactical Comic Card */
+.dp-card {
+  pointer-events: auto;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(155deg, rgba(18, 18, 25, 0.88), rgba(10, 10, 14, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--dp-red);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dp-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 20px 45px rgba(220, 38, 38, 0.16);
+}
+
+.dp-card-right {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 4px solid var(--dp-red);
+}
+
+/* Buttons & Pills */
+.dp-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.18s ease;
+  text-decoration: none;
+}
+
+.dp-btn-primary {
+  background: var(--dp-red);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(220, 38, 38, 0.35);
+}
+
+.dp-btn-primary:hover {
+  background: var(--dp-red-bright);
+  transform: translateY(-1px);
+}
+
+.dp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.dp-pill-red {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+}
+
+.dp-pill-placeholder {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+}
+
+/* Scroll HUD Stage Pill */
+.dp-stage-hud {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  background: rgba(12, 12, 17, 0.82);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  font-size: 0.72rem;
+  color: #fca5a5;
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .dp-stage-hud {
+    display: inline-flex;
+  }
+}
+
+.dp-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: #fca5a5;
+}
+
+.dp-loader-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--dp-red-bright);
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.35; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+.dp-footer {
+  pointer-events: auto;
+  position: relative;
+  z-index: 20;
+  backdrop-filter: blur(10px);
+  background: rgba(7, 7, 10, 0.82);
+  border-top: 1px solid rgba(239, 68, 68, 0.25);
+  padding: 1.6rem 1.5rem;
+  text-align: center;
+  color: var(--dp-muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 767px) {
+  .dp-nav-links {
+    display: none;
+  }
+  .dp-chapter {
+    min-height: auto;
+    padding-top: 2.5rem;
+  }
+  .dp-chapters {
+    gap: 3rem;
+  }
+}

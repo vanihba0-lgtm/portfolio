@@ -1,0 +1,13 @@
++------------------+------------+--------------------+
+| first_name       | mobile     | std_email_id       |
++------------------+------------+--------------------+
+| VASAGIRI ABHINAV | 9490597833 | vanihba0@gmail.com |
++------------------+------------+--------------------+
+
+
+gamer
+3d artist
+painter
+arts and crafts
+
+MVSREC - 2025-2029, BE(CSIT)
