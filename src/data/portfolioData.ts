@@ -14,6 +14,7 @@ export interface ProjectItem {
   category: '3D & Voxel' | 'Engineering / CSIT' | 'Painting & Crafts' | 'Game Dev';
   status: string;
   summary: string;
+  features?: string[];
   tags: string[];
   isPlaceholder: boolean;
 }
@@ -102,21 +103,21 @@ export const PORTFOLIO_DATA = {
       title: 'CODE & CSIT ARSENAL',
       subtitle: 'B.E. CSIT (2025–2029) Foundations',
       items: [
-        { name: 'C / C++ & Python (Placeholder)', level: 'Core CS' },
-        { name: 'HTML / CSS / JavaScript', level: 'Web Dev' },
+        { name: 'C Programming', level: 'Core CS' },
+        { name: 'Python', level: 'Scripting' },
+        { name: 'SQL', level: 'Databases' },
         { name: 'Three.js & WebGL', level: '3D Web' },
-        { name: 'Git & Problem Solving', level: 'In Progress' },
       ],
     },
     {
       id: '3d-art',
-      title: '3D & DIGITAL SCULPTING',
-      subtitle: 'Voxel, Low-Poly & Real-Time Assets',
+      title: '3D & GAME ENGINE',
+      subtitle: 'Modeling, Real-Time Scenes & Worlds',
       items: [
-        { name: 'Character Skins & GLB Modeling', level: 'Featured' },
-        { name: 'Blockbench / Blender (Placeholder)', level: '3D Pipeline' },
-        { name: 'Pixel & UV Texturing', level: 'Sharp' },
-        { name: 'Lighting & Camera Framing', level: 'Scene Craft' },
+        { name: 'Blender', level: '3D Pipeline' },
+        { name: 'Unreal Engine', level: 'Game Dev' },
+        { name: 'Character Skins & GLB Rigs', level: 'Featured' },
+        { name: 'Lighting & Asset Integration', level: 'Scene Craft' },
       ],
     },
     {
@@ -135,24 +136,28 @@ export const PORTFOLIO_DATA = {
     {
       id: 'proj-1',
       code: 'MISSION // 01',
-      title: 'Custom 3D Character Rig (This Portfolio)',
-      category: '3D & Voxel',
-      status: 'LIVE NOW',
+      title: "Don't Help Sophia — 3D Horror Mystery Game",
+      category: 'Game Dev',
+      status: 'FEATURED',
       summary:
-        'My custom GLB character model brought to life in Three.js with pixel-crisp textures, mouse-tracking head rig, and Deadpool-themed studio lighting.',
-      tags: ['Three.js', 'GLB', 'React', 'Custom Skin'],
+        'Developed a 3D horror investigation game using Blender and Unreal Engine. Players explore multiple rooms, investigate objects, discover clues, and solve a mysterious case as they progress through the game.',
+      features: [
+        '3D asset integration & multi-room exploration',
+        'Player movement, clue discovery & mystery-solving gameplay',
+      ],
+      tags: ['Blender', 'Unreal Engine', '3D Horror', 'Mystery'],
       isPlaceholder: false,
     },
     {
       id: 'proj-2',
       code: 'MISSION // 02',
-      title: 'CSIT Engineering Mini-Project (Placeholder)',
-      category: 'Engineering / CSIT',
-      status: 'PLACEHOLDER',
+      title: 'Custom 3D Character Rig (This Portfolio)',
+      category: '3D & Voxel',
+      status: 'LIVE NOW',
       summary:
-        'Space reserved for your first-year / second-year MVSREC coding build — e.g. a Python CLI tool, C data-structures visualizer, or web app.',
-      tags: ['Python', 'C / C++', 'MVSREC Lab'],
-      isPlaceholder: true,
+        'My custom GLB character model brought to life in Three.js with pixel-crisp textures, mouse-tracking head rig, scroll choreography, and Deadpool-themed studio lighting.',
+      tags: ['Three.js', 'GLB', 'React', 'Custom Skin'],
+      isPlaceholder: false,
     },
     {
       id: 'proj-3',
@@ -168,12 +173,12 @@ export const PORTFOLIO_DATA = {
     {
       id: 'proj-4',
       code: 'MISSION // 04',
-      title: 'Minecraft / 3D World Build (Placeholder)',
-      category: 'Game Dev',
-      status: 'ADD LINK',
+      title: 'CSIT / SQL / Python Project (Placeholder)',
+      category: 'Engineering / CSIT',
+      status: 'PLACEHOLDER',
       summary:
-        'Showcase your favorite custom Minecraft builds, texture packs, resource packs, or 3D game environment experiments.',
-      tags: ['Minecraft', '3D Art', 'Level Design'],
+        'Space reserved for an upcoming MVSREC C, Python, or SQL project — e.g. a database app, CLI tool, or coursework build.',
+      tags: ['C', 'Python', 'SQL'],
       isPlaceholder: true,
     },
   ] as ProjectItem[],

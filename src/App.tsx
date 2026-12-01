@@ -14,7 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DeadpoolScene } from './components/DeadpoolScene';
-import { PORTFOLIO_DATA, type SocialLink } from './data/portfolioData';
+import { PORTFOLIO_DATA, type ProjectItem, type SocialLink } from './data/portfolioData';
 
 function renderSocialIcon(iconKey: SocialLink['iconKey']) {
   switch (iconKey) {
@@ -83,6 +83,55 @@ function SocialCard({ social, alignRight = false }: { social: SocialLink; alignR
       </div>
       {social.isPlaceholder && <span className="dp-pill dp-pill-placeholder">PLACEHOLDER</span>}
     </a>
+  );
+}
+
+function ProjectCard({ proj, alignRight = false }: { proj: ProjectItem; alignRight?: boolean }) {
+  return (
+    <article className={alignRight ? 'dp-card dp-card-right' : 'dp-card'}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '0.5rem',
+          marginBottom: '0.45rem',
+        }}
+      >
+        <span className="font-mono-tech" style={{ fontSize: '0.72rem', color: '#ef4444', fontWeight: 700 }}>
+          {proj.code} • {proj.category}
+        </span>
+        <span className={proj.isPlaceholder ? 'dp-pill dp-pill-placeholder' : 'dp-pill dp-pill-red font-mono-tech'}>
+          {proj.status}
+        </span>
+      </div>
+      <h3 style={{ margin: '0 0 0.45rem', fontSize: '1.04rem' }}>{proj.title}</h3>
+      <p style={{ margin: '0 0 0.65rem', fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+        {proj.summary}
+      </p>
+      {proj.features && proj.features.length > 0 && (
+        <ul
+          style={{
+            margin: '0 0 0.75rem',
+            paddingLeft: '1.1rem',
+            fontSize: '0.78rem',
+            color: '#94a3b8',
+            lineHeight: 1.45,
+          }}
+        >
+          {proj.features.map((feat) => (
+            <li key={feat}>{feat}</li>
+          ))}
+        </ul>
+      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+        {proj.tags.map((tag) => (
+          <span key={tag} className="dp-pill" style={{ fontSize: '0.7rem' }}>
+            {tag}
+          </span>
+        ))}
+      </div>
+    </article>
   );
 }
 
@@ -370,35 +419,7 @@ export default function App() {
               </div>
 
               {PORTFOLIO_DATA.projects.slice(0, 2).map((proj) => (
-                <article key={proj.id} className="dp-card">
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.5rem',
-                      marginBottom: '0.45rem',
-                    }}
-                  >
-                    <span className="font-mono-tech" style={{ fontSize: '0.72rem', color: '#ef4444', fontWeight: 700 }}>
-                      {proj.code} • {proj.category}
-                    </span>
-                    <span className={proj.isPlaceholder ? 'dp-pill dp-pill-placeholder' : 'dp-pill dp-pill-red font-mono-tech'}>
-                      {proj.status}
-                    </span>
-                  </div>
-                  <h3 style={{ margin: '0 0 0.45rem', fontSize: '1.04rem' }}>{proj.title}</h3>
-                  <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                    {proj.summary}
-                  </p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                    {proj.tags.map((tag) => (
-                      <span key={tag} className="dp-pill" style={{ fontSize: '0.7rem' }}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </article>
+                <ProjectCard key={proj.id} proj={proj} />
               ))}
             </div>
 
@@ -406,35 +427,7 @@ export default function App() {
 
             <div className="dp-wing">
               {PORTFOLIO_DATA.projects.slice(2, 4).map((proj) => (
-                <article key={proj.id} className="dp-card dp-card-right">
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.5rem',
-                      marginBottom: '0.45rem',
-                    }}
-                  >
-                    <span className="font-mono-tech" style={{ fontSize: '0.72rem', color: '#ef4444', fontWeight: 700 }}>
-                      {proj.code} • {proj.category}
-                    </span>
-                    <span className={proj.isPlaceholder ? 'dp-pill dp-pill-placeholder' : 'dp-pill dp-pill-red font-mono-tech'}>
-                      {proj.status}
-                    </span>
-                  </div>
-                  <h3 style={{ margin: '0 0 0.45rem', fontSize: '1.04rem' }}>{proj.title}</h3>
-                  <p style={{ margin: '0 0 0.75rem', fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                    {proj.summary}
-                  </p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                    {proj.tags.map((tag) => (
-                      <span key={tag} className="dp-pill" style={{ fontSize: '0.7rem' }}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </article>
+                <ProjectCard key={proj.id} proj={proj} alignRight />
               ))}
             </div>
           </section>

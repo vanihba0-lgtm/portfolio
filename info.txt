@@ -11,3 +11,14 @@ painter
 arts and crafts
 
 MVSREC - 2025-2029, BE(CSIT)
+
+
+He knows c, python, sql
+blender
+Unreal engine
+
+*Dont help sophia*
+3D Horror Mystery Game
+Developed a 3D horror investigation game using Blender and Unreal Engine. Players explore multiple rooms, investigate objects, discover clues, and solve a mysterious case as they progress through the game.
+Technologies: Blender, Unreal Engine
+Key Features: 3D asset integration, player movement, multi-room exploration, clue discovery, and mystery-solving gameplay
