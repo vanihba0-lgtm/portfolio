@@ -398,16 +398,6 @@ export default function App() {
                   </ul>
                 </article>
               ))}
-
-              <article className="dp-card dp-card-right">
-                <div className="font-mono-tech" style={{ fontSize: '0.74rem', color: '#fca5a5', marginBottom: '0.4rem' }}>
-                  STUDENT ROADMAP // CSIT 2025–2029
-                </div>
-                <p style={{ margin: 0, fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                  Currently sharpening fundamentals in Data Structures, WebGL/Three.js, and 3D character
-                  pipelines. Swap any placeholder skill above once we add your exact stack!
-                </p>
-              </article>
             </div>
           </section>
 

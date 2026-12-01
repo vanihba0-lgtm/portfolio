@@ -32,12 +32,11 @@ export const PORTFOLIO_DATA = {
   lastName: 'VASAGIRI',
   dateOfBirth: '02 Sep 2007',
   bio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod.',
-  tagline: 'B.E. CSIT Student • 3D Artist • Painter • Gamer',
   heroSubline:
     'Building code at MVSREC by day, sculpting 3D worlds, painting canvases, and breaking the fourth wall in between.',
   education: {
     institution: 'MVSREC (MVSR Engineering College)',
-    degree: 'Bachelor of Engineering — Computer Science & Information Technology (CSIT)',
+    degree: 'Bachelor of Engineering - Computer Science & Information Technology (CSIT)',
     duration: '2025 – 2029',
     status: 'Currently Pursuing (Undergraduate)',
     location: 'Hyderabad, India',
@@ -47,7 +46,7 @@ export const PORTFOLIO_DATA = {
     phone: '+91 9490597833',
     location: 'Hyderabad, Telangana (Placeholder City/Campus)',
   },
-  roles: ['Gamer', '3D Artist', 'Painter', 'Arts & Crafts', 'B.E. CSIT Student'],
+  roles: ['Gamer', '3D Artist', 'Painter', 'Arts & Crafts'],
   quips: [
     "Maximum effort! Drag my head around, don't worry—healing factor's active.",
     'Yes, this is a voxel head. Wait until you scroll down for the full suit.',
@@ -100,13 +99,12 @@ export const PORTFOLIO_DATA = {
   skillGroups: [
     {
       id: 'engineering',
-      title: 'CODE & CSIT ARSENAL',
-      subtitle: 'B.E. CSIT (2025–2029) Foundations',
+      title: 'CODE ARSENAL',
+      subtitle: 'B.E. CSIT (2025–2029)',
       items: [
         { name: 'C Programming', level: 'Core CS' },
         { name: 'Python', level: 'Scripting' },
         { name: 'SQL', level: 'Databases' },
-        { name: 'Three.js & WebGL', level: '3D Web' },
       ],
     },
     {
@@ -116,19 +114,6 @@ export const PORTFOLIO_DATA = {
       items: [
         { name: 'Blender', level: '3D Pipeline' },
         { name: 'Unreal Engine', level: 'Game Dev' },
-        { name: 'Character Skins & GLB Rigs', level: 'Featured' },
-        { name: 'Lighting & Asset Integration', level: 'Scene Craft' },
-      ],
-    },
-    {
-      id: 'traditional',
-      title: 'PAINTING, CRAFTS & GAMING',
-      subtitle: 'Hands-On Creativity & Play',
-      items: [
-        { name: 'Canvas & Traditional Painting', level: 'Artist' },
-        { name: 'DIY Arts & Crafts Builds', level: 'Maker' },
-        { name: 'Competitive & Sandbox Gaming', level: 'Gamer' },
-        { name: 'Visual Storytelling', level: 'Creative' },
       ],
     },
   ] as SkillGroup[],
@@ -147,39 +132,6 @@ export const PORTFOLIO_DATA = {
       ],
       tags: ['Blender', 'Unreal Engine', '3D Horror', 'Mystery'],
       isPlaceholder: false,
-    },
-    {
-      id: 'proj-2',
-      code: 'MISSION // 02',
-      title: 'Custom 3D Character Rig (This Portfolio)',
-      category: '3D & Voxel',
-      status: 'LIVE NOW',
-      summary:
-        'My custom GLB character model brought to life in Three.js with pixel-crisp textures, mouse-tracking head rig, scroll choreography, and Deadpool-themed studio lighting.',
-      tags: ['Three.js', 'GLB', 'React', 'Custom Skin'],
-      isPlaceholder: false,
-    },
-    {
-      id: 'proj-3',
-      code: 'MISSION // 03',
-      title: 'Paintings & Handmade Crafts Vault (Placeholder)',
-      category: 'Painting & Crafts',
-      status: 'ADD PHOTOS',
-      summary:
-        'A visual showcase for your best physical paintings, sketches, paper/cardboard crafts, and handmade art pieces with close-up views.',
-      tags: ['Acrylic / Sketch', 'Arts & Crafts', 'Gallery'],
-      isPlaceholder: true,
-    },
-    {
-      id: 'proj-4',
-      code: 'MISSION // 04',
-      title: 'CSIT / SQL / Python Project (Placeholder)',
-      category: 'Engineering / CSIT',
-      status: 'PLACEHOLDER',
-      summary:
-        'Space reserved for an upcoming MVSREC C, Python, or SQL project — e.g. a database app, CLI tool, or coursework build.',
-      tags: ['C', 'Python', 'SQL'],
-      isPlaceholder: true,
     },
   ] as ProjectItem[],
 };
