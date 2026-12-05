@@ -5,14 +5,16 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 interface DeadpoolSceneProps {
   onModelClick?: () => void;
   onScrollStageChange?: (stageIndex: number) => void;
+  onScrollProgress?: (progress: number) => void;
+  pulseTrigger?: number;
 }
 
 const KEYFRAMES = [
-  { p: 0.0, yaw: 0, camX: 0, camYOffset: 0.14, dist: 4.25 },
-  { p: 0.22, yaw: -0.45, camX: -0.14, camYOffset: 0.16, dist: 4.15 },
+  { p: 0.0, yaw: 0, camX: 0, camYOffset: 0.14, dist: 4.7 },
+  { p: 0.22, yaw: -0.45, camX: -0.14, camYOffset: 0.16, dist: 4.25 },
   { p: 0.48, yaw: 0.55, camX: 0.12, camYOffset: 0.14, dist: 4.35 },
   { p: 0.74, yaw: Math.PI * 1.05, camX: -0.08, camYOffset: 0.18, dist: 4.45 },
-  { p: 1.0, yaw: Math.PI * 2, camX: 0, camYOffset: 0.14, dist: 4.25 },
+  { p: 1.0, yaw: Math.PI * 2, camX: 0, camYOffset: 0.14, dist: 4.35 },
 ];
 
 function sampleChoreography(p: number) {
@@ -35,13 +37,39 @@ function sampleChoreography(p: number) {
   };
 }
 
+function disposeObjectResources(root: THREE.Object3D) {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.geometry) {
+      mesh.geometry.dispose();
+    }
+    if (mesh.material) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((mat) => {
+        if (!mat) return;
+        const std = mat as THREE.MeshStandardMaterial;
+        std.map?.dispose();
+        std.normalMap?.dispose();
+        std.roughnessMap?.dispose();
+        std.metalnessMap?.dispose();
+        std.emissiveMap?.dispose();
+        mat.dispose();
+      });
+    }
+  });
+}
+
 export function DeadpoolScene({
   onModelClick,
   onScrollStageChange,
+  onScrollProgress,
+  pulseTrigger = 0,
 }: DeadpoolSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onClickRef = useRef(onModelClick);
   const onStageRef = useRef(onScrollStageChange);
+  const onProgressRef = useRef(onScrollProgress);
+  const actionPulseRef = useRef(0);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
@@ -53,8 +81,30 @@ export function DeadpoolScene({
   }, [onScrollStageChange]);
 
   useEffect(() => {
+    onProgressRef.current = onScrollProgress;
+  }, [onScrollProgress]);
+
+  useEffect(() => {
+    if (pulseTrigger > 0) {
+      actionPulseRef.current = 1;
+    }
+  }, [pulseTrigger]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setLoadState('error');
+      return;
+    }
 
     const scene = new THREE.Scene();
 
@@ -62,21 +112,25 @@ export function DeadpoolScene({
     const height = container.clientHeight || window.innerHeight;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.08, 50);
-    camera.position.set(0, 1.42, 4.25);
+    camera.position.set(0, 1.42, 4.7);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    renderer.domElement.style.opacity = '0';
+    renderer.domElement.style.transition = 'opacity 0.55s ease';
     container.appendChild(renderer.domElement);
 
-    // Deadpool dramatic studio lighting
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = motionQuery.matches;
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+    };
+    motionQuery.addEventListener('change', handleMotionChange);
+
+    // Studio lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
     scene.add(ambientLight);
 
@@ -96,7 +150,7 @@ export function DeadpoolScene({
     steelRimRight.position.set(2.8, 2.0, -2.5);
     scene.add(steelRimRight);
 
-    // Tactical Crimson Holo-Pad under full suit
+    // Tactical Crimson Holo-Pad
     const padGroup = new THREE.Group();
     const outerRing = new THREE.Mesh(
       new THREE.RingGeometry(0.68, 0.74, 64),
@@ -139,8 +193,8 @@ export function DeadpoolScene({
     padGroup.position.y = 0.01;
     scene.add(padGroup);
 
-    // Floating Deadpool ember particles
-    const particleCount = 100;
+    // Floating ember particles
+    const particleCount = 90;
     const positions = new Float32Array(particleCount * 3);
     const speeds = new Float32Array(particleCount);
     for (let i = 0; i < particleCount; i++) {
@@ -153,16 +207,15 @@ export function DeadpoolScene({
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xef4444,
-      size: 0.026,
+      size: 0.025,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Character rig references
     let characterRoot: THREE.Group | null = null;
     let headPivot: THREE.Object3D | null = null;
     let rightArmPivot: THREE.Object3D | null = null;
@@ -174,12 +227,16 @@ export function DeadpoolScene({
     let fullCenterY = 1.02;
     let headBaseRotX = 0;
     let headBaseRotY = 0;
-    let actionPulse = 0;
+    let isDisposed = false;
 
     const loader = new GLTFLoader();
     loader.load(
       `${import.meta.env.BASE_URL}model.glb`,
       (gltf) => {
+        if (isDisposed) {
+          disposeObjectResources(gltf.scene);
+          return;
+        }
         const root = gltf.scene;
         // GLB face normal points toward -Z; rotate 180deg so the face looks toward +Z camera
         root.rotation.y = Math.PI;
@@ -234,33 +291,53 @@ export function DeadpoolScene({
         fullCenterY = fullCenter.y;
 
         scene.add(characterRoot);
+        renderer.domElement.style.opacity = '1';
         setLoadState('ready');
       },
       undefined,
       () => {
-        setLoadState('error');
+        if (!isDisposed) {
+          setLoadState('error');
+        }
       }
     );
 
-    // Scroll + drag + mouse tracking
     let targetScroll = 0;
     let smoothScroll = 0;
     let lastStage = -1;
 
+    const stageSectionIds = ['hero', 'about', 'skills', 'projects', 'contact'];
+
     const updateScrollTarget = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      onProgressRef.current?.(targetScroll);
 
-      const stage =
-        targetScroll < 0.12
-          ? 0
-          : targetScroll < 0.36
-            ? 1
-            : targetScroll < 0.62
-              ? 2
-              : targetScroll < 0.86
-                ? 3
-                : 4;
+      const focusY = window.innerHeight * 0.42;
+      let stage = 0;
+      let matchedDom = false;
+      for (let i = 0; i < stageSectionIds.length; i++) {
+        const el = document.getElementById(stageSectionIds[i]);
+        if (!el) continue;
+        matchedDom = true;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focusY) {
+          stage = i;
+        }
+      }
+      if (!matchedDom) {
+        stage =
+          targetScroll < 0.12
+            ? 0
+            : targetScroll < 0.36
+              ? 1
+              : targetScroll < 0.62
+                ? 2
+                : targetScroll < 0.86
+                  ? 3
+                  : 4;
+      }
+
       if (stage !== lastStage) {
         lastStage = stage;
         onStageRef.current?.(stage);
@@ -300,7 +377,7 @@ export function DeadpoolScene({
       isDragging = false;
       const distMoved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (distMoved < 6) {
-        actionPulse = 1;
+        actionPulseRef.current = 1;
         onClickRef.current?.();
       }
     };
@@ -327,8 +404,11 @@ export function DeadpoolScene({
       frameId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
+      const motionScale = prefersReducedMotion ? 0 : 1;
 
-      smoothScroll = THREE.MathUtils.lerp(smoothScroll, targetScroll, 1 - Math.exp(-8 * dt));
+      smoothScroll = prefersReducedMotion
+        ? targetScroll
+        : THREE.MathUtils.lerp(smoothScroll, targetScroll, 1 - Math.exp(-8 * dt));
       if (!isDragging) {
         dragYawOffset = THREE.MathUtils.lerp(dragYawOffset, 0, dt * 1.4);
         dragPitchOffset = THREE.MathUtils.lerp(dragPitchOffset, 0, dt * 2.0);
@@ -336,11 +416,9 @@ export function DeadpoolScene({
 
       const pose = sampleChoreography(smoothScroll);
 
-      // Adjust distance slightly on narrower viewports so the model fits comfortably in the center
-      const aspectBoost = camera.aspect < 1 ? 1.25 : 1.0;
+      const aspectBoost = camera.aspect < 0.72 ? 1.38 : camera.aspect < 1 ? 1.24 : 1.0;
 
-      // Keep the full character centered below the Hero Name at p = 0, then settle cleanly at center while scrolling.
-      const heroLookY = fullCenterY + 0.28;
+      const heroLookY = fullCenterY + 0.12;
       const scrollLookY = fullCenterY + 0.06;
       const targetLookY = THREE.MathUtils.lerp(heroLookY, scrollLookY, pose.fullFactor);
       lookTarget.set(0, targetLookY, 0);
@@ -354,16 +432,17 @@ export function DeadpoolScene({
       camera.lookAt(lookTarget);
 
       if (characterRoot) {
-        // Scroll-driven turntable + subtle idle hover
         characterRoot.rotation.y = pose.yaw + dragYawOffset;
-        characterRoot.position.y = Math.sin(elapsed * 2.0) * 0.015;
+        characterRoot.position.y = Math.sin(elapsed * 2.0) * 0.015 * motionScale;
 
-        // Head tracks cursor smoothly
         if (headPivot) {
           const trackY = THREE.MathUtils.clamp(pointer.x * 0.36, -0.48, 0.48);
           const trackX = THREE.MathUtils.clamp(pointer.y * 0.22, -0.3, 0.3);
           const scrollNod = Math.sin(smoothScroll * Math.PI * 3) * 0.08 * pose.fullFactor;
-          const pulseRoll = actionPulse > 0 ? Math.sin(actionPulse * Math.PI * 2) * 0.2 : 0;
+          const pulseRoll =
+            actionPulseRef.current > 0
+              ? Math.sin(actionPulseRef.current * Math.PI * 2) * 0.2 * motionScale
+              : 0;
 
           headPivot.rotation.y = THREE.MathUtils.lerp(headPivot.rotation.y, headBaseRotY + trackY, dt * 7);
           headPivot.rotation.x = THREE.MathUtils.lerp(
@@ -374,14 +453,14 @@ export function DeadpoolScene({
           headPivot.rotation.z = THREE.MathUtils.lerp(headPivot.rotation.z, pulseRoll, dt * 10);
         }
 
-        // Scroll-choreographed stride / superhero pose on arms, legs & waist
         const stride = Math.sin(smoothScroll * Math.PI * 5.0) * 0.42 * pose.fullFactor;
-        const idleSway = Math.sin(elapsed * 1.7) * 0.05 * pose.fullFactor;
+        const idleSway = Math.sin(elapsed * 1.7) * 0.05 * pose.fullFactor * motionScale;
 
         if (rightArmPivot) {
           rightArmPivot.rotation.x = stride + idleSway;
           rightArmPivot.rotation.z =
-            -0.08 * pose.fullFactor - (actionPulse > 0 ? actionPulse * 0.45 : 0);
+            -0.08 * pose.fullFactor -
+            (actionPulseRef.current > 0 ? actionPulseRef.current * 0.45 * motionScale : 0);
         }
         if (leftArmPivot) {
           leftArmPivot.rotation.x = -stride - idleSway;
@@ -398,26 +477,26 @@ export function DeadpoolScene({
         }
       }
 
-      if (actionPulse > 0) {
-        actionPulse = Math.max(0, actionPulse - dt * 1.8);
+      if (actionPulseRef.current > 0) {
+        actionPulseRef.current = Math.max(0, actionPulseRef.current - dt * 1.8);
       }
 
-      // Keep holo-pad subtly visible at top and brighter on scroll
       const padIntensity = THREE.MathUtils.lerp(0.55, 1.0, pose.fullFactor);
       (outerRing.material as THREE.MeshBasicMaterial).opacity = 0.72 * padIntensity;
       (innerRing.material as THREE.MeshBasicMaterial).opacity = 0.28 * padIntensity;
       (glowDisc.material as THREE.MeshBasicMaterial).opacity = 0.16 * padIntensity;
-      outerRing.rotation.z = elapsed * 0.3;
-      innerRing.rotation.z = -elapsed * 0.45;
+      outerRing.rotation.z = elapsed * 0.3 * motionScale;
+      innerRing.rotation.z = -elapsed * 0.45 * motionScale;
 
-      // Floating embers
-      const posAttr = particleGeo.getAttribute('position') as THREE.BufferAttribute;
-      for (let i = 0; i < particleCount; i++) {
-        let py = posAttr.getY(i) + speeds[i] * dt;
-        if (py > 3.0) py = 0;
-        posAttr.setY(i, py);
+      if (motionScale > 0) {
+        const posAttr = particleGeo.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < particleCount; i++) {
+          let py = posAttr.getY(i) + speeds[i] * dt;
+          if (py > 3.0) py = 0;
+          posAttr.setY(i, py);
+        }
+        posAttr.needsUpdate = true;
       }
-      posAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
     };
@@ -425,12 +504,21 @@ export function DeadpoolScene({
     animate();
 
     return () => {
+      isDisposed = true;
       cancelAnimationFrame(frameId);
+      motionQuery.removeEventListener('change', handleMotionChange);
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('resize', handleResize);
+
+      if (characterRoot) {
+        disposeObjectResources(characterRoot);
+      }
+      disposeObjectResources(padGroup);
+      particleGeo.dispose();
+      particleMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -439,7 +527,11 @@ export function DeadpoolScene({
   }, []);
 
   return (
-    <div ref={containerRef} className="dp-fixed-canvas" aria-label="Interactive 3D Character">
+    <div
+      ref={containerRef}
+      className="dp-fixed-canvas"
+      aria-label="Interactive 3D Character — drag to rotate or click for a quip"
+    >
       {loadState === 'loading' && (
         <div className="dp-loader">
           <span className="dp-loader-dot" />
@@ -447,10 +539,11 @@ export function DeadpoolScene({
         </div>
       )}
       {loadState === 'error' && (
-        <div className="dp-loader">
-          <span>Could not load /model.glb</span>
+        <div className="dp-loader dp-loader-fallback">
+          <span>3D VIEWPORT UNAVAILABLE — SCROLL TO EXPLORE DOSSIER</span>
         </div>
       )}
     </div>
   );
 }
+export default DeadpoolScene;

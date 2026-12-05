@@ -26,14 +26,30 @@ export interface SkillGroup {
   items: { name: string; level: string }[];
 }
 
+export interface ChapterStage {
+  index: number;
+  id: string;
+  code: string;
+  label: string;
+  navLabel: string;
+}
+
+export const PORTFOLIO_STAGES: ChapterStage[] = [
+  { index: 0, id: 'hero', code: '00', label: '00 // INTRO', navLabel: 'Intro' },
+  { index: 1, id: 'about', code: '01', label: '01 // DOSSIER', navLabel: '01. Dossier' },
+  { index: 2, id: 'skills', code: '02', label: '02 // ARSENAL', navLabel: '02. Arsenal' },
+  { index: 3, id: 'projects', code: '03', label: '03 // MISSIONS', navLabel: '03. Missions' },
+  { index: 4, id: 'contact', code: '04', label: '04 // COMMS', navLabel: '04. Comms' },
+];
+
 export const PORTFOLIO_DATA = {
   name: 'VASAGIRI ABHINAV',
   firstName: 'ABHINAV',
   lastName: 'VASAGIRI',
   dateOfBirth: '02 Sep 2007',
-  bio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod.',
+  bio: 'B.E. CSIT undergraduate at MVSREC (2025–2029) from Hyderabad, India. Combining foundational programming in C, Python, and SQL with 3D modeling in Blender, real-time game development in Unreal Engine, traditional painting, and hands-on arts & crafts.',
   heroSubline:
-    'Building code at MVSREC by day, sculpting 3D worlds, painting canvases, and breaking the fourth wall in between.',
+    'Building code at MVSREC by day, sculpting 3D worlds, painting canvases, and crafting interactive experiences.',
   education: {
     institution: 'MVSREC (MVSR Engineering College)',
     degree: 'Bachelor of Engineering - Computer Science & Information Technology (CSIT)',
@@ -44,15 +60,21 @@ export const PORTFOLIO_DATA = {
   contact: {
     email: 'vanihba0@gmail.com',
     phone: '+91 9490597833',
-    location: 'Hyderabad, Telangana (Placeholder City/Campus)',
+    location: 'Hyderabad, India',
   },
   roles: ['Gamer', '3D Artist', 'Painter', 'Arts & Crafts'],
+  creativeDisciplines: [
+    { name: '3D Art & Worlds', detail: 'Blender asset modeling & scene craft' },
+    { name: 'Gaming & Design', detail: 'Mystery gameplay & level atmosphere' },
+    { name: 'Painting', detail: 'Color, composition & visual expression' },
+    { name: 'Arts & Crafts', detail: 'Tactile, detail-oriented creative builds' },
+  ],
   quips: [
     "Maximum effort! Drag my head around, don't worry—healing factor's active.",
-    'Yes, this is a voxel head. Wait until you scroll down for the full suit.',
+    'Yes, this is a voxel rig. Keep scrolling for the full scroll-choreographed showcase.',
     'CSIT undergrad + 3D artist = dangerous levels of caffeine and polygons.',
     'Chimichangas not included. Custom GLB models and code, however, are.',
-    'Fourth wall? Never heard of it. Check out my projects below!',
+    'Fourth wall? Never heard of it. Check out "Don\'t Help Sophia" below!',
   ],
   socials: [
     {
@@ -127,8 +149,10 @@ export const PORTFOLIO_DATA = {
       summary:
         'Developed a 3D horror investigation game using Blender and Unreal Engine. Players explore multiple rooms, investigate objects, discover clues, and solve a mysterious case as they progress through the game.',
       features: [
-        '3D asset integration & multi-room exploration',
-        'Player movement, clue discovery & mystery-solving gameplay',
+        '3D asset integration',
+        'Player movement & exploration',
+        'Multi-room investigation',
+        'Clue discovery & mystery-solving gameplay',
       ],
       tags: ['Blender', 'Unreal Engine', '3D Horror', 'Mystery'],
       isPlaceholder: false,
