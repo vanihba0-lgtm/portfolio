@@ -2,12 +2,15 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
+  Award,
   Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
   Code2,
+  Compass,
   Copy,
+  Eye,
   Gamepad2,
   Github,
   GraduationCap,
@@ -18,14 +21,15 @@ import {
   MapPin,
   Menu,
   MessageSquareQuote,
-  Palette,
   Phone,
   Sparkles,
+  Trophy,
   X,
 } from 'lucide-react';
 import {
   PORTFOLIO_DATA,
   PORTFOLIO_STAGES,
+  type CredentialItem,
   type ProjectItem,
   type SkillGroup,
   type SocialLink,
@@ -47,6 +51,17 @@ function renderSocialIcon(iconKey: SocialLink['iconKey']) {
       return <Mail size={18} aria-hidden="true" />;
     case 'phone':
       return <Phone size={18} aria-hidden="true" />;
+  }
+}
+
+function renderSkillGroupIcon(iconKey: SkillGroup['iconKey']) {
+  switch (iconKey) {
+    case 'code':
+      return <Code2 size={18} aria-hidden="true" />;
+    case 'layers':
+      return <Layers size={18} aria-hidden="true" />;
+    case 'sparkles':
+      return <Sparkles size={18} aria-hidden="true" />;
   }
 }
 
@@ -121,17 +136,15 @@ function SocialCard({
 
 function SkillCard({
   group,
-  icon,
   alignRight = false,
 }: {
   group: SkillGroup;
-  icon: React.ReactNode;
   alignRight?: boolean;
 }) {
   return (
     <article className={alignRight ? 'dp-card dp-card-right' : 'dp-card'}>
       <div className="dp-card-header">
-        {icon}
+        {renderSkillGroupIcon(group.iconKey)}
         <h3 className="dp-card-heading">{group.title}</h3>
       </div>
       <p className="dp-card-subtitle">{group.subtitle}</p>
@@ -139,7 +152,15 @@ function SkillCard({
         {group.items.map((item) => (
           <li key={item.name} className="dp-skill-row">
             <span>{item.name}</span>
-            <span className="font-mono-tech dp-skill-level">{item.level}</span>
+            <span
+              className={
+                item.status === 'learning'
+                  ? 'font-mono-tech dp-skill-level dp-skill-learning'
+                  : 'font-mono-tech dp-skill-level'
+              }
+            >
+              {item.level}
+            </span>
           </li>
         ))}
       </ul>
@@ -159,15 +180,83 @@ function ProjectCard({ proj, alignRight = false }: { proj: ProjectItem; alignRig
         </span>
       </div>
       <h3 className="dp-project-title">{proj.title}</h3>
+      {proj.tagline && (
+        <p className="font-mono-tech dp-project-tagline">{proj.tagline}</p>
+      )}
       <p className="dp-card-body">{proj.summary}</p>
-      <div className="dp-pill-row">
-        {proj.tags.map((tag) => (
-          <span key={tag} className="dp-pill">
-            {tag}
-          </span>
-        ))}
+      {proj.features && proj.features.length > 0 && (
+        <ul className="dp-feature-list">
+          {proj.features.map((feat) => (
+            <li key={feat} className="dp-feature-item">
+              <CheckCircle2 size={14} className="dp-feature-bullet" aria-hidden="true" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="dp-project-footer">
+        <div className="dp-pill-row">
+          {proj.tags.map((tag) => (
+            <span key={tag} className="dp-pill">
+              {tag}
+            </span>
+          ))}
+        </div>
+        {proj.link && (
+          <a
+            href={proj.link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dp-project-link font-mono-tech"
+          >
+            <span>{proj.link.label}</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        )}
       </div>
     </article>
+  );
+}
+
+function CredentialRow({
+  item,
+  onPreview,
+}: {
+  item: CredentialItem;
+  onPreview: (item: CredentialItem) => void;
+}) {
+  return (
+    <li className="dp-credential-row">
+      <div className="dp-credential-info">
+        <div className="dp-credential-top">
+          <span
+            className={
+              item.kind === 'CERTIFICATION'
+                ? 'dp-pill dp-pill-red font-mono-tech dp-pill-xs'
+                : 'dp-pill font-mono-tech dp-pill-xs'
+            }
+          >
+            {item.kind}
+          </span>
+          <span className="font-mono-tech dp-credential-date">{item.date}</span>
+        </div>
+        <div className="dp-credential-title">{item.title}</div>
+        <div className="dp-credential-issuer">{item.issuer}</div>
+      </div>
+      {item.imageUrl && (
+        <button
+          type="button"
+          className="dp-cert-thumb-btn"
+          onClick={() => onPreview(item)}
+          aria-label={`View certificate for ${item.title}`}
+        >
+          <img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" />
+          <span className="dp-cert-thumb-overlay">
+            <Eye size={14} aria-hidden="true" />
+          </span>
+        </button>
+      )}
+    </li>
   );
 }
 
@@ -177,6 +266,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quipIndex, setQuipIndex] = useState<number | null>(null);
   const [pulseTrigger, setPulseTrigger] = useState(0);
+  const [activeCertificate, setActiveCertificate] = useState<CredentialItem | null>(null);
 
   const triggerQuip = useCallback((withPulse = false) => {
     setQuipIndex((prev) => (prev === null ? 0 : (prev + 1) % PORTFOLIO_DATA.quips.length));
@@ -193,8 +283,20 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [quipIndex]);
 
+  useEffect(() => {
+    if (!activeCertificate) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveCertificate(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeCertificate]);
+
   const currentStage = PORTFOLIO_STAGES[stageIndex] ?? PORTFOLIO_STAGES[0];
-  const featuredProject = PORTFOLIO_DATA.projects[0];
+  const leftProjects = PORTFOLIO_DATA.projects.filter((_, idx) => idx % 2 === 0);
+  const rightProjects = PORTFOLIO_DATA.projects.filter((_, idx) => idx % 2 === 1);
 
   return (
     <div>
@@ -324,18 +426,57 @@ export default function App() {
         </aside>
       )}
 
+      {/* Certificate Lightbox Modal */}
+      {activeCertificate && (
+        <div
+          className="dp-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cert-modal-title"
+          onClick={() => setActiveCertificate(null)}
+        >
+          <div className="dp-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="dp-modal-header">
+              <div>
+                <span className="font-mono-tech dp-project-code">
+                  {activeCertificate.kind} • {activeCertificate.date}
+                </span>
+                <h3 id="cert-modal-title" className="dp-modal-title">
+                  {activeCertificate.title}
+                </h3>
+                <p className="dp-modal-subtitle">{activeCertificate.issuer}</p>
+              </div>
+              <button
+                type="button"
+                className="dp-modal-close"
+                onClick={() => setActiveCertificate(null)}
+                aria-label="Close certificate preview"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            {activeCertificate.imageUrl && (
+              <div className="dp-modal-image-wrap">
+                <img
+                  src={activeCertificate.imageUrl}
+                  alt={activeCertificate.imageAlt ?? activeCertificate.title}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Scrollable Content Overlay Surrounding Centered 3D Model */}
       <div className="dp-overlay">
         {/* CHAPTER 0: HERO — Name on Top + 3D Character in Center */}
         <header id="hero" className="dp-hero">
           <div className="dp-hero-header">
             <div className="dp-badge-row font-mono-tech">
-              <span>CSIT @ MVSREC</span>
-              <span aria-hidden="true">•</span>
-              <span>3D &amp; GAME DEV</span>
+              <span>{PORTFOLIO_DATA.heroBadge}</span>
             </div>
             <h1 className="dp-hero-name font-display">
-              VASAGIRI <span>ABHINAV</span>
+              {PORTFOLIO_DATA.lastName} <span>{PORTFOLIO_DATA.firstName}</span>
             </h1>
             <p className="dp-hero-tagline">{PORTFOLIO_DATA.heroSubline}</p>
           </div>
@@ -348,7 +489,7 @@ export default function App() {
               </a>
               <a href="#projects" className="dp-btn dp-btn-ghost">
                 <Gamepad2 size={15} aria-hidden="true" />
-                <span>View Mission</span>
+                <span>View Missions</span>
               </a>
             </div>
             <div className="font-mono-tech dp-hero-hint">
@@ -359,7 +500,7 @@ export default function App() {
 
         {/* CHAPTERS 1–4: Left & Right Content Around Centered 3D Character */}
         <main className="dp-chapters">
-          {/* CHAPTER 1: ORIGIN DOSSIER */}
+          {/* CHAPTER 1: ORIGIN DOSSIER (Education, Exams, Bio, Certification & Hackathons) */}
           <section id="about" className="dp-chapter" aria-labelledby="heading-about">
             <div className="dp-wing">
               <div className="dp-chapter-header">
@@ -372,20 +513,51 @@ export default function App() {
               <article className="dp-card">
                 <div className="dp-card-header">
                   <GraduationCap size={20} aria-hidden="true" />
-                  <h3 className="dp-card-heading">Engineering Student</h3>
+                  <h3 className="dp-card-heading">Education &amp; Academics</h3>
                 </div>
-                <p className="dp-card-title-lg">{PORTFOLIO_DATA.education.institution}</p>
-                <p className="dp-card-body">{PORTFOLIO_DATA.education.degree}</p>
+                <div className="dp-edu-stack">
+                  {PORTFOLIO_DATA.educationHistory.map((edu) => (
+                    <div key={edu.id} className="dp-edu-item">
+                      <div className="dp-edu-top">
+                        <span className="dp-card-title-lg">{edu.institution}</span>
+                        <span className="dp-pill dp-pill-red font-mono-tech dp-pill-xs">
+                          {edu.periodOrScore}
+                        </span>
+                      </div>
+                      <div className="dp-edu-credential">{edu.credential}</div>
+                      <div className="dp-edu-detail">{edu.detail}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="dp-divider" />
+                <div className="dp-subblock-label font-mono-tech">ENTRANCE EXAMINATIONS</div>
                 <div className="dp-pill-row">
-                  <span className="dp-pill dp-pill-red font-mono-tech">
-                    {PORTFOLIO_DATA.education.duration}
-                  </span>
-                  <span className="dp-pill">{PORTFOLIO_DATA.education.status}</span>
+                  {PORTFOLIO_DATA.entranceExams.map((exam) => (
+                    <span key={exam.id} className="dp-pill">
+                      <strong>{exam.exam}:</strong> {exam.result}
+                    </span>
+                  ))}
                   <span className="dp-pill">
                     <MapPin size={12} aria-hidden="true" />
                     <span>{PORTFOLIO_DATA.education.location}</span>
                   </span>
                 </div>
+              </article>
+
+              <article className="dp-card">
+                <div className="dp-card-header">
+                  <Award size={19} aria-hidden="true" />
+                  <h3 className="dp-card-heading">Certification</h3>
+                </div>
+                <ul className="dp-credential-list">
+                  {PORTFOLIO_DATA.certifications.map((cert) => (
+                    <CredentialRow
+                      key={cert.id}
+                      item={cert}
+                      onPreview={setActiveCertificate}
+                    />
+                  ))}
+                </ul>
               </article>
             </div>
 
@@ -395,7 +567,7 @@ export default function App() {
               <article className="dp-card dp-card-right">
                 <div className="dp-card-header">
                   <Sparkles size={20} aria-hidden="true" />
-                  <h3 className="dp-card-heading">Creative &amp; Gamer Profile</h3>
+                  <h3 className="dp-card-heading">Identity &amp; Story</h3>
                 </div>
                 <p className="dp-card-body">{PORTFOLIO_DATA.bio}</p>
                 <div className="dp-pill-row">
@@ -405,6 +577,25 @@ export default function App() {
                     </span>
                   ))}
                 </div>
+              </article>
+
+              <article className="dp-card dp-card-right">
+                <div className="dp-card-header">
+                  <Trophy size={19} aria-hidden="true" />
+                  <h3 className="dp-card-heading">Hackathons (Participation)</h3>
+                </div>
+                <p className="dp-card-subtitle">
+                  Verified participation certificates — click any thumbnail to inspect.
+                </p>
+                <ul className="dp-credential-list">
+                  {PORTFOLIO_DATA.hackathons.map((hack) => (
+                    <CredentialRow
+                      key={hack.id}
+                      item={hack}
+                      onPreview={setActiveCertificate}
+                    />
+                  ))}
+                </ul>
               </article>
             </div>
           </section>
@@ -420,10 +611,11 @@ export default function App() {
               </div>
 
               {PORTFOLIO_DATA.skillGroups[0] && (
-                <SkillCard
-                  group={PORTFOLIO_DATA.skillGroups[0]}
-                  icon={<Code2 size={18} aria-hidden="true" />}
-                />
+                <SkillCard group={PORTFOLIO_DATA.skillGroups[0]} />
+              )}
+
+              {PORTFOLIO_DATA.skillGroups[2] && (
+                <SkillCard group={PORTFOLIO_DATA.skillGroups[2]} />
               )}
             </div>
 
@@ -431,27 +623,22 @@ export default function App() {
 
             <div className="dp-wing">
               {PORTFOLIO_DATA.skillGroups[1] && (
-                <SkillCard
-                  group={PORTFOLIO_DATA.skillGroups[1]}
-                  icon={<Layers size={18} aria-hidden="true" />}
-                  alignRight
-                />
+                <SkillCard group={PORTFOLIO_DATA.skillGroups[1]} alignRight />
               )}
 
               <article className="dp-card dp-card-right">
                 <div className="dp-card-header">
-                  <Palette size={18} aria-hidden="true" />
-                  <h3 className="dp-card-heading">CREATIVE DISCIPLINES</h3>
+                  <Compass size={18} aria-hidden="true" />
+                  <h3 className="dp-card-heading">CORE INTERESTS &amp; FOCUS</h3>
                 </div>
-                <p className="dp-card-subtitle">Visual Craft &amp; Hands-On Artistry</p>
-                <ul className="dp-skill-list">
-                  {PORTFOLIO_DATA.creativeDisciplines.map((item) => (
-                    <li key={item.name} className="dp-skill-row">
-                      <span>{item.name}</span>
-                      <span className="font-mono-tech dp-skill-level">{item.detail}</span>
-                    </li>
+                <p className="dp-card-subtitle">Areas of Independent Exploration</p>
+                <div className="dp-pill-row">
+                  {PORTFOLIO_DATA.interests.map((interest) => (
+                    <span key={interest} className="dp-pill">
+                      {interest}
+                    </span>
                   ))}
-                </ul>
+                </div>
               </article>
             </div>
           </section>
@@ -466,35 +653,17 @@ export default function App() {
                 </h2>
               </div>
 
-              {featuredProject && <ProjectCard proj={featuredProject} />}
+              {leftProjects.map((proj) => (
+                <ProjectCard key={proj.id} proj={proj} />
+              ))}
             </div>
 
             <div className="dp-center-spacer" aria-hidden="true" />
 
             <div className="dp-wing">
-              {featuredProject?.features && featuredProject.features.length > 0 && (
-                <article className="dp-card dp-card-right">
-                  <div className="dp-card-header">
-                    <Gamepad2 size={18} aria-hidden="true" />
-                    <h3 className="dp-card-heading">MISSION BRIEF // KEY FEATURES</h3>
-                  </div>
-                  <p className="dp-card-subtitle">
-                    Blender → Unreal Engine 3D Horror Investigation Pipeline
-                  </p>
-                  <ul className="dp-feature-list">
-                    {featuredProject.features.map((feat) => (
-                      <li key={feat} className="dp-feature-item">
-                        <CheckCircle2 size={15} className="dp-feature-bullet" aria-hidden="true" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="dp-pill-row">
-                    <span className="dp-pill dp-pill-red font-mono-tech">BLENDER ASSETS</span>
-                    <span className="dp-pill font-mono-tech">UNREAL ENGINE</span>
-                  </div>
-                </article>
-              )}
+              {rightProjects.map((proj) => (
+                <ProjectCard key={proj.id} proj={proj} alignRight />
+              ))}
             </div>
           </section>
 
@@ -523,16 +692,19 @@ export default function App() {
               <div className="dp-card dp-card-right dp-social-card-row">
                 <div className="dp-social-main">
                   <div className="dp-social-icon">
-                    <Calendar size={18} aria-hidden="true" />
+                    <MapPin size={18} aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="dp-social-label">Date of Birth</div>
+                    <div className="dp-social-label">Location</div>
                     <div className="font-mono-tech dp-social-handle">
-                      {PORTFOLIO_DATA.dateOfBirth}
+                      {PORTFOLIO_DATA.contact.location}
                     </div>
                   </div>
                 </div>
-                <span className="dp-pill font-mono-tech">{PORTFOLIO_DATA.contact.location}</span>
+                <span className="dp-pill font-mono-tech">
+                  <Calendar size={12} aria-hidden="true" />
+                  <span>{PORTFOLIO_DATA.dateOfBirth}</span>
+                </span>
               </div>
             </div>
           </section>
@@ -542,7 +714,8 @@ export default function App() {
         <footer className="dp-footer">
           <div className="dp-footer-inner">
             <span>
-              <strong style={{ color: '#f8fafc' }}>{PORTFOLIO_DATA.name}</strong> • MVSREC B.E. CSIT (2025–2029)
+              <strong style={{ color: '#f8fafc' }}>{PORTFOLIO_DATA.name}</strong> •{' '}
+              {PORTFOLIO_DATA.education.institution} ({PORTFOLIO_DATA.education.duration})
             </span>
             <a href="#hero" className="dp-footer-top">
               <span>Back to Top</span>
